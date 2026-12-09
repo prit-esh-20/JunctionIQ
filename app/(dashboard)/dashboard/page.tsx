@@ -166,6 +166,7 @@ export default function DashboardOverviewPage() {
             approaches={primary?.approaches}
             heightClass="h-[340px]"
             caption={primary?.name || "Demo Junction 01"}
+            autoCycleSignals={false}
           />
         </div>
 

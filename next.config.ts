@@ -1,8 +1,10 @@
 import type { NextConfig } from "next";
+import { PHASE_DEVELOPMENT_SERVER } from "next/constants";
 
-const nextConfig: NextConfig = {
-  reactStrictMode: true,
-  transpilePackages: ["three"],
-};
-
-export default nextConfig;
+export default function createNextConfig(phase: string): NextConfig {
+  return {
+    distDir: phase === PHASE_DEVELOPMENT_SERVER ? ".next-dev" : ".next",
+    reactStrictMode: true,
+    transpilePackages: ["three"],
+  };
+}

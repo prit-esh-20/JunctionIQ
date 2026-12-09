@@ -5,6 +5,7 @@ node_modules/
 
 # Next.js build & cache
 .next/
+.next-dev/
 out/
 build/
 next-env.d.ts

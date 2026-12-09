@@ -4,8 +4,11 @@ import React, { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import { Box, Layers } from "lucide-react";
 import { Junction2DMap } from "@/components/maps/junction-2d-map";
+import { Badge } from "@/components/ui/badge";
 import { usePrefersReducedMotion } from "@/hooks/use-reduced-motion";
-import { DEMO_SCENARIOS } from "@/lib/demo-data";
+import { useSimulationEngine } from "@/hooks/use-simulation-engine";
+import type { SimulationEngine } from "@/simulation/engine";
+import type { SimulationSnapshot } from "@/simulation/types";
 import type { ApproachMetric, SignalPhaseId } from "@/types";
 
 const LazyJunctionScene = dynamic(
@@ -34,44 +37,65 @@ function detectWebGL(): boolean {
 }
 
 interface Junction3DCanvasProps {
+  externalEngine?: SimulationEngine;
+  externalSnapshot?: SimulationSnapshot;
+  viewMode?: "3d" | "2d";
+  onViewModeChange?: (mode: "3d" | "2d") => void;
   activePhase?: SignalPhaseId | string;
   approaches?: ApproachMetric[];
   heightClass?: string;
   allowModeSwitch?: boolean;
   caption?: string;
+  autoCycleSignals?: boolean;
 }
 
 export function Junction3DCanvas({
-  activePhase = "NS_THROUGH",
-  approaches = DEMO_SCENARIOS.balanced.approaches,
+  externalEngine,
+  externalSnapshot,
+  viewMode: controlledViewMode,
+  onViewModeChange,
+  activePhase,
   heightClass = "h-[360px] sm:h-[420px] lg:h-[460px]",
   allowModeSwitch = true,
-  caption = "Illustrative 3D Junction Simulation",
+  caption = "Adaptive Traffic Intelligence Simulation",
+  autoCycleSignals = true,
 }: Junction3DCanvasProps) {
   const reducedMotion = usePrefersReducedMotion();
   const [webglSupported, setWebglSupported] = useState<boolean>(true);
-  const [viewMode, setViewMode] = useState<"3d" | "2d">("3d");
+  const [internalViewMode, setInternalViewMode] = useState<"3d" | "2d">("3d");
+
+  // Local engine when standalone (e.g., Hero section); shares same engine when controlled
+  const localSim = useSimulationEngine("heavy_north", reducedMotion);
+  const engine = externalEngine ?? localSim.engine;
+  const snapshot = externalSnapshot ?? localSim.snapshot;
+
+  const viewMode = controlledViewMode ?? internalViewMode;
+  const setViewMode = (next: "3d" | "2d") => {
+    if (onViewModeChange) onViewModeChange(next);
+    else setInternalViewMode(next);
+  };
 
   useEffect(() => {
     const supported = detectWebGL();
     setWebglSupported(supported);
     if (!supported) setViewMode("2d");
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  const densityScores = {
-    north: approaches.find((a) => a.direction === "North")?.density_pct ?? 55,
-    south: approaches.find((a) => a.direction === "South")?.density_pct ?? 48,
-    east: approaches.find((a) => a.direction === "East")?.density_pct ?? 42,
-    west: approaches.find((a) => a.direction === "West")?.density_pct ?? 36,
-  };
-
   const show3D = viewMode === "3d" && webglSupported;
+  const ctrl = snapshot.controller;
+  const phaseTitle =
+    ctrl.currentPhase === "NS_GREEN"
+      ? "NORTH–SOUTH"
+      : ctrl.currentPhase === "EW_GREEN"
+        ? "EAST–WEST"
+        : "PEDESTRIAN";
 
   return (
     <div className="relative overflow-hidden rounded-3xl border border-[#DADBE8] bg-white shadow-[0_18px_40px_-20px_rgba(37,40,58,0.14)]">
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#DADBE8] bg-[#F4F4FA] px-4 py-2.5">
         <div className="flex items-center gap-2 text-xs font-semibold text-[#25283A]">
-          <span className="h-2 w-2 rounded-full bg-[#8DB9F0]" aria-hidden="true" />
+          <span className="h-2 w-2 rounded-full bg-[#3C9B75]" aria-hidden="true" />
           <span>{caption}</span>
         </div>
         {allowModeSwitch && webglSupported && (
@@ -107,31 +131,38 @@ export function Junction3DCanvas({
       {show3D ? (
         <div className={`relative w-full ${heightClass}`}>
           <LazyJunctionScene
-            activePhase={activePhase}
-            densityScores={densityScores}
+            engine={engine}
             reducedMotion={reducedMotion}
+            lockedPhase={autoCycleSignals ? undefined : activePhase}
           />
-          <div className="pointer-events-none absolute right-3 bottom-3 left-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#DADBE8] bg-white/90 px-3 py-2 text-xs text-[#25283A]">
-            <div className="flex items-center gap-3">
-              <span className="inline-flex items-center gap-1.5 font-medium">
-                <span className="h-2.5 w-2.5 rounded-sm bg-[#8DB9F0]" />
-                Tracked Vehicles
-              </span>
-              <span className="inline-flex items-center gap-1.5 font-medium">
-                <span className="h-2.5 w-2.5 rounded-sm bg-[#F5B69E]" />
-                Priority / Density Marker
+          <div className="pointer-events-none absolute right-3 bottom-3 left-3 flex flex-col gap-1.5 rounded-xl border border-[#DADBE8] bg-white/92 px-3 py-2 text-xs text-[#25283A] shadow-xs">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <Badge variant="blue">
+                  {phaseTitle} • {ctrl.stage.replaceAll("_", " ")}
+                </Badge>
+                <span className="font-bold tabular-nums">
+                  {ctrl.remainingInStageSec.toFixed(0)}s left
+                </span>
+                <span className="text-[#686B7D]">
+                  (Allocated {ctrl.allocatedGreenSec}s)
+                </span>
+              </div>
+              <span className="text-[11px] text-[#686B7D]">
+                N:{snapshot.approaches.N.vehicleCount} S:{snapshot.approaches.S.vehicleCount} E:{snapshot.approaches.E.vehicleCount} W:{snapshot.approaches.W.vehicleCount}
               </span>
             </div>
-            <span className="text-[#686B7D]">Drag to orbit • Illustrative simulation</span>
+            <p className="truncate text-[11px] font-medium text-[#686B7D]">
+              {ctrl.decisionReason}
+            </p>
           </div>
         </div>
       ) : (
-        <div className="p-4">
+        <div className="p-3 sm:p-4">
           <Junction2DMap
-            approaches={approaches}
-            activePhase={activePhase}
-            title="Four-Way Junction (2D Fallback View)"
-            subtitle={!webglSupported ? "WebGL unavailable on this device — showing accessible 2D layout." : undefined}
+            simulation={snapshot}
+            title="Four-Way Junction (Synchronized 2D View)"
+            subtitle={!webglSupported ? "WebGL unavailable — showing synchronized 2D vehicle view." : ctrl.decisionReason}
           />
         </div>
       )}
