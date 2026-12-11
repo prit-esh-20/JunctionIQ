@@ -1,0 +1,12 @@
+path: D:/Projects/Road Traffic Detection using Drone (ML)/Drone Datasets/FINAL_DATASET_PROCESSED
+
+train: images/train
+val: images/val
+
+names:
+  0: car
+  1: bus
+  2: truck
+  3: motorcycle
+  4: bicycle
+  5: autorickshaw

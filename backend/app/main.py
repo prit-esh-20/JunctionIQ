@@ -7,6 +7,7 @@ from app.database import Base, SessionLocal, engine
 from app.routers.auth_router import router as auth_router
 from app.routers.operations_router import router as operations_router
 from app.routers.traffic_router import router as traffic_router
+from app.routers.detection_router import router as detection_router
 from app.seed import seed_initial_data
 from app.ws import traffic_websocket_endpoint
 
@@ -41,6 +42,7 @@ app.add_middleware(
 app.include_router(auth_router)
 app.include_router(traffic_router)
 app.include_router(operations_router)
+app.include_router(detection_router)
 app.add_api_websocket_route("/ws/traffic", traffic_websocket_endpoint)
 
 
