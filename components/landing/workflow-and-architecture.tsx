@@ -1,71 +1,20 @@
 "use client";
 
 import React, { useState } from "react";
-import { ArrowRight, CheckCircle2 } from "lucide-react";
+import {
+  ArrowRight,
+  Camera,
+  CheckCircle2,
+  Cpu,
+  Database,
+  Gauge,
+  LayoutDashboard,
+  Monitor,
+  Server,
+  TrafficCone,
+} from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-
-const WORKFLOW_STAGES = [
-  {
-    step: "01",
-    title: "Video Input",
-    summary: "Ingests intersection camera feeds or pre-recorded test video streams for frame-by-frame analysis.",
-    layer: "Perception",
-  },
-  {
-    step: "02",
-    title: "Vehicle Detection",
-    summary: "YOLO object detection locates cars, motorcycles, buses, and trucks within approach zones.",
-    layer: "Perception",
-  },
-  {
-    step: "03",
-    title: "Object Tracking",
-    summary: "ByteTrack assigns persistent IDs across frames to prevent double-counting and measure dwell.",
-    layer: "Tracking",
-  },
-  {
-    step: "04",
-    title: "Traffic Analysis",
-    summary: "Extracts per-approach vehicle counts, pedestrian presence, and stop-line crossing positions.",
-    layer: "Analytics",
-  },
-  {
-    step: "05",
-    title: "Congestion Assessment",
-    summary: "Estimates queue length and density pressure across North, South, East, and West approaches.",
-    layer: "Analytics",
-  },
-  {
-    step: "06",
-    title: "Adaptive Decision",
-    summary: "Computes optimal phase selection and proportional green-light duration within configured bounds.",
-    layer: "Control",
-  },
-  {
-    step: "07",
-    title: "Safety Validation",
-    summary: "Enforces minimum/maximum green limits, amber intervals, clearance buffers, and conflict locks.",
-    layer: "Safety",
-  },
-  {
-    step: "08",
-    title: "Signal Execution",
-    summary: "Dispatches validated commands to the simulation loop or MQTT/ESP32 controller interface.",
-    layer: "Actuation",
-  },
-  {
-    step: "09",
-    title: "Dashboard Monitoring",
-    summary: "Streams telemetry, alerts, and approach metrics to the operator control center.",
-    layer: "Operations",
-  },
-  {
-    step: "10",
-    title: "Continuous Optimization",
-    summary: "Logs waiting times and phase utilization to tune thresholds and evaluate corridor patterns.",
-    layer: "Feedback",
-  },
-] as const;
+import { MotionReveal } from "@/components/landing/motion-reveal";
 
 const ARCH_NODES = [
   { id: "video", title: "Video Input", tech: "CCTV / Test Clips", detail: "Captures intersection frames at configured sampling rates." },
@@ -77,73 +26,6 @@ const ARCH_NODES = [
   { id: "execution", title: "Signal Execution", tech: "MQTT • ESP32 / SUMO", detail: "Drives hardware prototypes or SUMO traffic simulation testbeds." },
   { id: "dashboard", title: "Monitoring Dashboard", tech: "Next.js Control Center", detail: "Visualizes junction state, alerts, manual emergency override, and reports." },
 ] as const;
-
-export function HowItWorksPipeline() {
-  const [activeIndex, setActiveIndex] = useState(0);
-  const current = WORKFLOW_STAGES[activeIndex];
-
-  return (
-    <div className="space-y-6">
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
-        {WORKFLOW_STAGES.map((stage, idx) => {
-          const selected = idx === activeIndex;
-          return (
-            <button
-              key={stage.step}
-              type="button"
-              onClick={() => setActiveIndex(idx)}
-              className={`group flex cursor-pointer flex-col items-start rounded-2xl border p-4 text-left transition-all ${
-                selected
-                  ? "border-[#719DD6] bg-white shadow-[0_12px_26px_-14px_rgba(113,157,214,0.45)]"
-                  : "border-[#DADBE8] bg-white/75 hover:border-[#8DB9F0] hover:bg-white"
-              }`}
-            >
-              <div className="flex w-full items-center justify-between">
-                <span
-                  className={`inline-flex h-7 w-7 items-center justify-center rounded-lg text-xs font-bold tabular-nums ${
-                    selected ? "bg-[#8DB9F0] text-[#25283A]" : "bg-[#F4F4FA] text-[#686B7D]"
-                  }`}
-                >
-                  {stage.step}
-                </span>
-                <span className="text-[11px] font-semibold text-[#9294A5]">{stage.layer}</span>
-              </div>
-              <p className="mt-3 text-sm font-bold text-[#25283A]">{stage.title}</p>
-              <p className="mt-1 line-clamp-2 text-xs text-[#686B7D]">{stage.summary}</p>
-            </button>
-          );
-        })}
-      </div>
-
-      <div className="flex flex-col justify-between gap-4 rounded-2xl border border-[#DADBE8] bg-white p-5 sm:flex-row sm:items-center">
-        <div className="space-y-1">
-          <div className="flex items-center gap-2">
-            <Badge variant="blue">Stage {current.step}</Badge>
-            <Badge variant="neutral">{current.layer}</Badge>
-          </div>
-          <h4 className="text-lg font-bold text-[#25283A]">{current.title}</h4>
-          <p className="text-sm text-[#686B7D]">{current.summary}</p>
-        </div>
-        <div className="flex shrink-0 items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setActiveIndex((prev) => (prev - 1 + WORKFLOW_STAGES.length) % WORKFLOW_STAGES.length)}
-            className="h-10 cursor-pointer rounded-xl border border-[#DADBE8] bg-[#F4F4FA] px-3.5 text-xs font-semibold text-[#25283A] hover:bg-white"
-          >
-            Previous
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveIndex((prev) => (prev + 1) % WORKFLOW_STAGES.length)}
-            className="h-10 cursor-pointer rounded-xl bg-[#8DB9F0] px-3.5 text-xs font-semibold text-[#25283A] hover:bg-[#719DD6] hover:text-white"
-          >
-            Next Stage
-          </button>
-        </div>
-      </div>
-    </div>
-  );
-}
 
 export function InteractiveArchitectureDiagram() {
   const [selectedNode, setSelectedNode] = useState<string>(ARCH_NODES[0].id);
@@ -194,6 +76,180 @@ export function InteractiveArchitectureDiagram() {
           Click any layer to inspect
         </Badge>
       </div>
+    </div>
+  );
+}
+
+const FLOW_STAGES = [
+  {
+    step: "01",
+    title: "Detection",
+    description: "Identify vehicles and pedestrians from camera input or the simulation model.",
+    icon: Camera,
+  },
+  {
+    step: "02",
+    title: "Analysis",
+    description: "Measure traffic density, queue length, and waiting time.",
+    icon: Gauge,
+  },
+  {
+    step: "03",
+    title: "Adaptive Decision",
+    description: "Choose the next phase and green duration within safety bounds.",
+    icon: Cpu,
+  },
+  {
+    step: "04",
+    title: "Signal Control",
+    description: "Apply the phase through the controller interface or simulation loop.",
+    icon: TrafficCone,
+  },
+] as const;
+
+export function HowItWorksFlow() {
+  return (
+    <div className="relative">
+      <div
+        className="absolute top-[4.75rem] right-[12%] left-[12%] hidden h-px bg-[#DADBE8] lg:block"
+        aria-hidden="true"
+      />
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {FLOW_STAGES.map((stage, index) => {
+          const Icon = stage.icon;
+          return (
+            <MotionReveal key={stage.step} delay={index * 0.07}>
+              <div className="relative flex h-full flex-col rounded-2xl border border-[#DADBE8] bg-white p-5 transition-colors hover:border-[#8DB9F0]">
+                <div className="flex items-center justify-between">
+                  <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-[#8DB9F0]/25 text-xs font-bold tabular-nums text-[#25283A]">
+                    {stage.step}
+                  </span>
+                  <Icon className="h-5 w-5 text-[#719DD6]" aria-hidden="true" />
+                </div>
+                <h3 className="mt-4 text-base font-bold text-[#25283A]">{stage.title}</h3>
+                <p className="mt-1.5 text-sm leading-relaxed text-[#686B7D]">{stage.description}</p>
+              </div>
+            </MotionReveal>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+const TECH_GROUPS = [
+  {
+    icon: Monitor,
+    title: "Interface & visualization",
+    items: ["Next.js", "React", "TypeScript", "Tailwind CSS", "Three.js / R3F", "Recharts", "Framer Motion"],
+  },
+  {
+    icon: Server,
+    title: "Backend & APIs",
+    items: ["Python", "FastAPI", "Pydantic", "SQLAlchemy", "WebSockets", "PyJWT"],
+  },
+  {
+    icon: Database,
+    title: "Data & persistence",
+    items: ["PostgreSQL", "SQLite"],
+  },
+  {
+    icon: Cpu,
+    title: "Simulation & control",
+    items: ["TypeScript engine", "Adaptive controller", "2D / 3D views"],
+  },
+] as const;
+
+const ARCH_FLOW = [
+  {
+    icon: Camera,
+    title: "Detection / Simulation",
+    note: "Camera-ready input or live scenario",
+  },
+  {
+    icon: Server,
+    title: "Backend Processing",
+    note: "Validation, storage, telemetry",
+  },
+  {
+    icon: Cpu,
+    title: "Adaptive Controller",
+    note: "Bounded phase decisions",
+  },
+  {
+    icon: LayoutDashboard,
+    title: "Dashboard",
+    note: "Monitoring, analytics, reports",
+  },
+] as const;
+
+export function TechnologyArchitecture() {
+  return (
+    <div className="space-y-6">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {TECH_GROUPS.map((group, index) => {
+          const Icon = group.icon;
+          return (
+            <MotionReveal key={group.title} delay={index * 0.05}>
+              <div className="h-full rounded-2xl border border-[#DADBE8] bg-[#F4F4FA]/60 p-5">
+                <div className="flex items-center gap-2.5">
+                  <span className="flex h-9 w-9 items-center justify-center rounded-xl border border-[#DADBE8] bg-white text-[#719DD6]">
+                    <Icon className="h-4 w-4" aria-hidden="true" />
+                  </span>
+                  <h3 className="text-sm font-bold text-[#25283A]">{group.title}</h3>
+                </div>
+                <ul className="mt-4 flex flex-wrap gap-1.5">
+                  {group.items.map((item) => (
+                    <li
+                      key={item}
+                      className="rounded-full border border-[#DADBE8] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#686B7D]"
+                    >
+                      {item}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </MotionReveal>
+          );
+        })}
+      </div>
+
+      <MotionReveal delay={0.1}>
+        <div className="rounded-3xl border border-[#DADBE8] bg-white p-5 sm:p-7">
+          <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
+            <h3 className="text-base font-bold text-[#25283A]">System flow</h3>
+            <span className="text-xs font-medium text-[#686B7D]">Simple end-to-end path</span>
+          </div>
+          <div className="mt-5 flex flex-col items-stretch gap-2 lg:flex-row lg:items-center">
+            {ARCH_FLOW.map((node, index) => {
+              const Icon = node.icon;
+              return (
+                <React.Fragment key={node.title}>
+                  <div className="flex flex-1 items-center gap-3 rounded-2xl border border-[#DADBE8] bg-[#F4F4FA]/70 px-4 py-3">
+                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#8DB9F0]/25 text-[#25283A]">
+                      <Icon className="h-4 w-4" aria-hidden="true" />
+                    </span>
+                    <div>
+                      <p className="text-xs font-bold text-[#25283A]">{node.title}</p>
+                      <p className="text-[11px] text-[#686B7D]">{node.note}</p>
+                    </div>
+                  </div>
+                  {index < ARCH_FLOW.length - 1 && (
+                    <ArrowRight
+                      className="mx-auto h-4 w-4 shrink-0 rotate-90 text-[#9294A5] lg:rotate-0"
+                      aria-hidden="true"
+                    />
+                  )}
+                </React.Fragment>
+              );
+            })}
+          </div>
+          <p className="mt-4 text-xs leading-relaxed text-[#686B7D]">
+            The interactive demo runs on the simulation path. Camera detection and field-controller actuation are
+            integration points, not live municipal deployments.
+          </p>
+        </div>
+      </MotionReveal>
     </div>
   );
 }
